@@ -18,7 +18,7 @@ export const initializeRazorpayPayment = async ({
     });
 
     if (!orderRes.success || !orderRes.order) {
-      throw new Error(orderRes.message || 'Failed to initialize Razorpay order');
+      throw new Error(orderRes.message || 'Failed to initialize Razorpay order on backend');
     }
 
     const { order, keyId } = orderRes;
@@ -37,7 +37,7 @@ export const initializeRazorpayPayment = async ({
         email: customerEmail || '',
       },
       theme: {
-        color: '#2563eb', // Blue theme matching our light UI
+        color: '#2563eb',
       },
       handler: async (response) => {
         try {
@@ -46,14 +46,13 @@ export const initializeRazorpayPayment = async ({
             razorpay_order_id: response.razorpay_order_id,
             razorpay_payment_id: response.razorpay_payment_id,
             razorpay_signature: response.razorpay_signature,
-            bookingId: orderRes.bookingId,
             amount,
           });
 
           if (verifyRes.success) {
             if (onSuccess) onSuccess(verifyRes);
           } else {
-            if (onFailure) onFailure(new Error(verifyRes.message));
+            if (onFailure) onFailure(new Error(verifyRes.message || 'Verification failed'));
           }
         } catch (err) {
           if (onFailure) onFailure(err);
@@ -67,7 +66,7 @@ export const initializeRazorpayPayment = async ({
     };
 
     if (!window.Razorpay) {
-      throw new Error('Razorpay SDK failed to load. Please check internet connection.');
+      throw new Error('Razorpay Checkout SDK is not loaded. Please check your network connection.');
     }
 
     const rzp = new window.Razorpay(options);

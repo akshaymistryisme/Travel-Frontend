@@ -21,11 +21,15 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response Interceptor: Handle global errors
+// Response Interceptor: Handle global errors with detailed error messages
 api.interceptors.response.use(
   (response) => response.data,
   (error) => {
-    const message = error.response?.data?.message || 'An unexpected error occurred';
+    const message =
+      error.response?.data?.message ||
+      error.response?.data?.error?.description ||
+      error.message ||
+      'An unexpected error occurred';
     return Promise.reject(new Error(message));
   }
 );
